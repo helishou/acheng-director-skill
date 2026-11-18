@@ -677,6 +677,9 @@ def audit(p, base_dir=ROOT, *, h3_segment_ids=None):
                 require(not seg.get("subjects"), "Subject definitions require Ref2VA")
             else:
                 require(refs and seg["summary"].startswith("["), "Ref2VA needs actual references and task prefix")
+                require(len(seg["summary"].strip()) <= 900,
+                        f"Ref2VA summary is {len(seg['summary'].strip())} characters; a Clip summary is one or two sentences, not an episode brief")
+                require("\n\n" not in seg["summary"].strip(), "Ref2VA summary must be one paragraph, not a pasted brief")
                 subjects = seg.get("subjects", [])
                 require(isinstance(subjects, list), "subjects must be list")
                 for subject in subjects:

@@ -25,6 +25,17 @@
 
 机器审查从 initial 逐事件重放，核对 before、frame 所属镜头及最终 snapshot；每个镜头的 `state_in/state_out` 必须与重放结果对应，跨 Segment 同样检查。任一“上镜掉枪、下镜又持枪”要么补真实拾取事件，要么修镜头。
 
+## 写回账本后的镜头投影（必须）
+
+`coverage` 里 `evidence_kind` 为 `explicit_hold`／`explicit_change` 的每行都是「该事实在本镜生效」的声明。写回账本后必须逐行投影到镜头，否则账本检查仍可能通过，但编译器不会把状态带进 H3 提示词：
+
+- 该事实对象对应本镜已有的 Subject：把 `fact_id` 加入该镜 `subject_usages[].continuityFactIds`；
+- 本镜没有该 Subject 的 usage：把 `fact_id` 加入该镜 `continuity_facts`，不要凭空新增主体图片引用；
+- 该事实在本镜已有 `hold`／`change` requirement 时，编译器也会投影，但勾选仍是显式交付物，不能只靠 requirement 兜底；
+- `not_applicable_with_rule` 行不投影。
+
+批量补完后用 `production_check_continuity` 复核：账本登记但未勾选的事实会报 `CONTINUITY_FACT_NOT_SELECTED` 并阻断该 Segment 编译；同一事实若被声明为参与对象状态，还要补齐对应 `requirements` 的 hold/change，否则报 `CONTINUITY_REQUIREMENT_MISSING`。账本、勾选、要求三者属于同一次交付，不能只交账本。
+
 ## 冷热数据分工
 
 hot 只包含当前 revision、最新状态快照、当前场景地图、活跃人物的外观锚点、未兑现伏笔及下一场入口。cold 保存完整剧本、ShotSpec、原始提示词、资产版本、事件和质量报告。不能把原始信息“摘要后删除”；摘要是索引，原文保持完整可查。

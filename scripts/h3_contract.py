@@ -10,6 +10,25 @@ REF2VA_TARGET_WORDS = 2400
 REF2VA_MAX_WORDS = 2900
 REF2VA_MIN_WORDS_PER_SECOND = 200
 REF2VA_TARGET_WORDS_PER_SECOND = 240
+# summary 写本段一两句骨架；分集需求/剧本不许进 summary（实测出现过 6477 字文档被贴进来）。
+SUMMARY_MAX_CHARS = 900
+SUMMARY_MAX_WORDS = 150
+SUMMARY_BRIEF_HEADING = re.compile(
+    r"(?m)^\s*(?:[IVX]+\.\s+[A-Z]|#{1,6}\s|This Episode\b|Narrative Function\b|Key Facts\b|"
+    r"Scenes and Pacing\b|Audiovisual\b|What Not to Do\b|Characters\b|To Be Determined\b)")
+
+
+def check_summary_is_short(summary):
+    """summary 是本段两句话，不是分集需求文档。"""
+    text = (summary or "").strip()
+    need(len(text) <= SUMMARY_MAX_CHARS,
+         f"Ref2VA summary is {len(text)} characters; keep it to one or two sentences "
+         f"(max {SUMMARY_MAX_CHARS}). Episode briefs/requirements never belong in summary")
+    need(english_word_count(text) <= SUMMARY_MAX_WORDS,
+         f"Ref2VA summary is {english_word_count(text)} words; max {SUMMARY_MAX_WORDS}")
+    need("\n\n" not in text, "Ref2VA summary must be one paragraph, not a pasted brief")
+    need(SUMMARY_BRIEF_HEADING.search(text) is None,
+         "Ref2VA summary contains brief/requirement headings; describe only this Clip")
 
 
 def _duration_seconds(production, segment):
@@ -143,6 +162,7 @@ def check_h3_semantics(p, seg, text):
     if seg["mode"] == "Ref2VA":
         match = re.match(r"^\[([^\]]+)\]\s+\S", seg.get("summary", ""))
         need(match is not None, "Ref2VA task prefix missing")
+        check_summary_is_short(seg.get("summary", ""))
         tasks = match[1].split(" + ")
         need(len(tasks) == len(set(tasks)) and set(tasks) <= TASKS, "unsupported/duplicate H3 task prefix")
         if "video editing" in tasks or "video continuation" in tasks:

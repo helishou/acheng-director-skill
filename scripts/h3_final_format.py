@@ -35,6 +35,26 @@ TASKS = {
     "audio reference",
 }
 LABEL_PATTERN = r"<(?:Subject|Picture|Video|Audio) [1-9]\d*>"
+# summary 只写本 Clip 的一两句骨架：任务前缀 + 这几个镜头拍什么、引用承担什么。
+# 上限按字数与自然段双重卡，防止把整份分集需求/剧本贴进来（实测出现过 6477 字文档）。
+SUMMARY_MAX_CHARS = 900
+SUMMARY_MAX_WORDS = 150
+SUMMARY_BRIEF_HEADING = re.compile(
+    r"(?m)^\s*(?:[IVX]+\.\s+[A-Z]|#{1,6}\s|This Episode\b|Narrative Function\b|Key Facts\b|"
+    r"Scenes and Pacing\b|Audiovisual\b|What Not to Do\b|Characters\b|To Be Determined\b)")
+
+
+def check_summary_is_short(summary: str) -> None:
+    """summary 是本段两句话，不是分集需求文档。"""
+    text = summary.strip()
+    _need(len(text) <= SUMMARY_MAX_CHARS,
+          f"Ref2VA summary is {len(text)} characters; keep it to one or two sentences "
+          f"(max {SUMMARY_MAX_CHARS}). Episode briefs/requirements never belong in summary")
+    _need(english_word_count(text) <= SUMMARY_MAX_WORDS,
+          f"Ref2VA summary is {english_word_count(text)} words; max {SUMMARY_MAX_WORDS}")
+    _need("\n\n" not in text, "Ref2VA summary must be one paragraph, not a pasted brief")
+    _need(SUMMARY_BRIEF_HEADING.search(text) is None,
+          "Ref2VA summary contains brief/requirement headings; describe only this Clip")
 MEDIA_PATTERN = r"<(?:Picture|Video|Audio) [1-9]\d*>"
 VISUAL_RELATIONS = {"fully_preserved", "partially_preserved", "attribute_transfer", "weak_reference"}
 AUDIO_RELATIONS = {"fully_copy", "partially_copy", "reference", "weak_reference"}
@@ -229,6 +249,7 @@ def validate_h3_format(text: str, *, mode: str, shot_count: int,
         tasks = match.group(1).split(" + ")
         _need(tasks and len(tasks) == len(set(tasks)) and set(tasks) <= TASKS,
               "Ref2VA summary contains an unsupported or duplicate task prefix")
+        check_summary_is_short(summary)
         word_count = english_word_count(body)
         if word_count < minimum_words:
             quality_diagnostics.append({
