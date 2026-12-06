@@ -142,7 +142,7 @@ def speech_map(p, seg):
     mapping = {}
     for sid in seg["shot_ids"]:
         for line in sorted(shots[sid]["dialogues"], key=lambda x: x["start"]):
-            identity = line.get("character_id", line["speaker_name"])
+            identity = line.get("character_id") or line.get("speaker_name", "")
             if identity not in mapping:
                 mapping[identity] = f"S{len(mapping) + 1}"
     return mapping
@@ -150,9 +150,9 @@ def speech_map(p, seg):
 
 def remap_speech_references(value, p, seg):
     local = speech_map(p, seg)
-    old = {line["speaker_id"]: local[line.get("character_id", line["speaker_name"])]
+    old = {line["speaker_id"]: local[line.get("character_id") or line.get("speaker_name", "")]
            for shot in p["shots"] for line in shot.get("dialogues", [])
-           if line.get("character_id", line["speaker_name"]) in local}
+           if line.get("character_id") or line.get("speaker_name", "") in local}
     return re.sub(r"\((S[1-9]\d*)\)", lambda m: "(" + old.get(m[1], m[1]) + ")", value)
 
 

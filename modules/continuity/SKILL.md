@@ -7,7 +7,7 @@ metadata:
 
 # acheng-continuity
 
-无限画布运行包提供 ledger contract v2 时，视频制作必须读取并遵守 `getProductionContract(runtimeId, "set_director_production").continuityLedger` 及本运行包的 `scripts/continuity_v2.py`。先按已登记的角色、场景、资产、剧本块和 Shot 构造 timeline、facts、initial、events、requirements 与逐块 coverage。timelineId/storyOrder 显式声明叙事次序；倒叙使用新 timeline 和明确初态，不沿用播放顺序推断。knowledge/relationship 仍引用 story owner 字段；资产版本引用 assets owner 字段。
+无限画布运行包提供 ledger contract v2 时，视频制作必须读取并遵守当前激活运行包的连续性合同（`production_get_contract({ operationType: "edit_director_continuity", includeSourceContract: true })`，不传已弃用的 `runtimeId`，也不以 `set_director_production` 的操作示例当契约入口）及本运行包的 `scripts/continuity_v2.py`。正式写入走 `production_edit` 的结构化 ops，连续性条目用 `edit_director_continuity` 保存，不整稿覆盖。先按已登记的角色、场景、资产、剧本块和 Shot 构造 timeline、facts、initial、events、requirements 与逐块 coverage。timelineId/storyOrder 显式声明叙事次序；倒叙使用新 timeline 和明确初态，不沿用播放顺序推断。knowledge/relationship 仍引用 story owner 字段；资产版本引用 assets owner 字段。
 
 coverage 是人工专业复核证据，不是机器语义发现：每个剧本 block 都有源摘要和 evidence_kind；变化必须链接事实、requirement、event 与来源；保持须链接对应事实的已知初态；not_applicable 仅使用合同允许的窄规则并附理由与复核引用；未知标 unresolved_review。不能为通过批量填写“不变”或伪造事件。普通编辑可以保存 blocked/partial，不能将它标记为完整。
 

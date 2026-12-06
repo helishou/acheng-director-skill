@@ -204,7 +204,7 @@ def shot_text(shot, production=None, speakers=None, speech_parts=None, reference
             offscreen_actor = speaker_character is not None and speaker_character not in {c["id"] for c in shot["characters"]}
             if offscreen_actor:
                 delivery = "speaks from the established off-screen scene position, not as narration"
-        speaker = speakers[line.get("character_id", line["speaker_name"])] if speakers is not None else line["speaker_id"]
+        speaker = speakers[line.get("character_id") or line.get("speaker_name", "")] if speakers is not None else line["speaker_id"]
         spoken = line["text"]
         if line.get("utterance_id") and speech_parts:
             ids = speech_parts[line["utterance_id"]]
@@ -214,8 +214,9 @@ def shot_text(shot, production=None, speakers=None, speech_parts=None, reference
                 spoken += "<scenetrans>"
         if line.get("cutoff"):
             spoken += "<cutoff>"
-        subject = (referenced_subjects or {}).get(line.get('character_id')) or (referenced_subjects or {}).get(line['speaker_name'])
-        voice_identity = line['speaker_name'] + (' ' + subject if subject else '')
+        speaker_name = line.get('speaker_name') or line.get('character_id') or ''
+        subject = (referenced_subjects or {}).get(line.get('character_id')) or (referenced_subjects or {}).get(speaker_name)
+        voice_identity = speaker_name + (' ' + subject if subject else '')
         voice_delivery = line['delivery']
         if modern and (line.get("voiceover", False) or offscreen_actor):
             voice_delivery = re.sub(r",?\s*(?:with )?(?:synchronized mouth movement|mouth shapes synchronized|synchronized lip motion|mouth shapes synchronized|mouth movements synchronized)", "", voice_delivery, flags=re.I)
@@ -398,7 +399,7 @@ def compile_segment(p, seg, *, draft=False):
     speech_expectations = []
     for shot in shots:
         for line in shot["dialogues"]:
-            identity = line.get("character_id", line["speaker_name"])
+            identity = line.get("character_id") or line.get("speaker_name", "")
             speech_expectations.append((speakers[identity], line["language"], line["text"]))
     policy = detail_policy(p, seg)
     if draft:

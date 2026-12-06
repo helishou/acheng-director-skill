@@ -270,10 +270,10 @@
 | **步态质量（37–48）** | **摆臂幅度 / 反相性 / 迈步 / 手位** | **12/12 通过** |
 | **足部落地与打滑（37–48）** | **支撑脚世界残差 / 落地差 / 髋部起伏** | **走路 9/9 通过；跑步 3 段受动作文件限制** |
 
-存档报告：[verification-motion.txt](verification-motion.txt)、
-[verification-semantics.txt](verification-semantics.txt)、
-[verification-tracking.txt](verification-tracking.txt)、
-[verification-subject-constraint.txt](verification-subject-constraint.txt)
+存档报告：[verification-motion.txt](verification/verification-motion.txt)、
+[verification-semantics.txt](verification/verification-semantics.txt)、
+[verification-tracking.txt](verification/verification-tracking.txt)、
+[verification-subject-constraint.txt](verification/verification-subject-constraint.txt)
 | 校验 | 方法 | 结果 |
 |---|---|---|
 | 技术参数 | ffprobe 独立复核 | 36/36 均为 1920×1080 / 24fps / 96帧 / 4.00s |
@@ -281,7 +281,7 @@
 | 运动 | 从成品 mp4 抽帧做像素差比对 | 36/36 确认真实镜头运动 |
 | 运动语义 | 对采样函数做数学特征断言（38 项） | 38/38 通过 |
 
-存档报告：[verification-motion.txt](verification-motion.txt)、[verification-semantics.txt](verification-semantics.txt)
+存档报告：[verification-motion.txt](verification/verification-motion.txt)、[verification-semantics.txt](verification/verification-semantics.txt)
 
 自行复验：
 

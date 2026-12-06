@@ -24,7 +24,7 @@ metadata:
 
 你是总导演及生产合同的唯一写入者。先读用户指定真值源、项目 brief 和当前场记；影视风格由项目决定。不要把历史盛唐画风、固定角色、固定 14 秒或固定无配乐带入新项目。技能调度指加载专业规范并按契约返回数据，不意味着启动额外代理或自动调用付费模型。
 
-画布执行的调度纪律（标准批次、批量读写、批量等待、单一写入负责人、生成前门禁梯、恢复顺序）以同项目 `canvas-video-production-sop` 技能的原生 MCP 操作预算为准；本 Skill 只维护导演源稿与域内参数，不另写一套调度规则。
+画布执行的调度纪律（标准批次、批量读写、批量等待、单一写入负责人、生成前门禁梯、恢复顺序）以同项目 `canvas-video-production-sop` 技能的原生 MCP 操作预算为准；本 Skill 只维护导演源稿与域内参数，不另写一套调度规则。制作台的导演讨论与专业委派复用当前导演运行时（Hermes ACP 或原生 Codex），沿用本轮导演模型，不单独指定子代理模型；委派产物按 `production_edit.ops` 与 `adoptions` 原子采纳，本 Skill 不另起对话或绕过正式写入。
 
 ### Infinite Canvas 集成：视频制作启动确认
 
@@ -38,9 +38,18 @@ metadata:
 
 正式 Prompt、参考顺序与上传映射只由当前激活编译器从结构化源稿组装。Agent 只写结构字段，不在 `segments[].prompt` 或画布 Clip 中手工组装正式 Prompt。用户在画布明确编辑 Prompt 后，可要求反向同步；仅当本次编译回执提供的 SourceMap 能把全部修改唯一映射到单个 Shot 文本或对白字段时才写回，其他文本留在画布并报告歧义，不猜测修改摄影、身份、绑定或连续性。缺少 SourceMap 时保留手工 Prompt，不宣称同步完成。Canvas 工作台直接编辑唯一的 `draft.director.source`；v2 不另存 Shot/Segment 镜像。旧格式与现存 v2 双写稿只能由维护者用 `director-source-storage` 只读检查并显式迁移，不自动兼容或启动时清理。
 
-Infinite Canvas 的正式 H3 流程在编译应用成功后，必须把当前范围内所有 ready Clip 的编译 Prompt 交给已配置的翻译 LLM。描述与镜头指令译成英文并轻度润色；对白、歌词及画面中可见文字保留原文，包括门牌、标识、字幕、道具文字和手机/电脑/系统界面，无论是否加引号，因此译文可包含中文。工作台与 MCP 跳过 SHA-256 缓存命中项，其余提示词按顺序每批最多 3 条请求 LLM，按 Clip ID 拆回结果后一次原子写回。保留 H3 字段名、引用标签、镜头编号、时间、数字、事实和所有约束；不得补剧情、删减、改镜头节奏或变更引用。人工工作台使用“翻译已编译提示词（英文）”；Agent/MCP 使用 `production_translate_compiled_prompts`。翻译读取当前有效正式编译产物；只要目标映射与编译基线有效即可覆盖 H3 中先前的手动 Prompt，若翻译期间目标正文又发生变化则整批拒绝写回。翻译失败或编译未就绪时保留原提示词并停止该批生成。Backend 按每条源提示词 SHA-256 跨 UI 与 MCP 缓存成功译文，相同内容不重复请求；写回译文不回写导演源稿或伪造新的编译产物。
+新制作台在编译成功并应用后会自动把当前范围 ready Clip 的编译 Prompt 交给已配置翻译模型并写回 H3，不需要 Agent 再发一次翻译。只有明确走独立编译／回执恢复路径、且本次没有自动翻译时，才由 Agent 调用一次相应工具。描述与镜头指令译成英文并轻度润色；对白、歌词及画面中可见文字保留原文，包括门牌、标识、字幕、道具文字和手机/电脑/系统界面，无论是否加引号，因此译文可包含中文。工作台与 MCP 跳过 SHA-256 缓存命中项，其余提示词按顺序每批最多 3 条请求 LLM，按 Clip ID 拆回结果后一次原子写回。保留 H3 字段名、引用标签、镜头编号、时间、数字、事实和所有约束；不得补剧情、删减、改镜头节奏或变更引用。独立编译路径需要补翻译时，人工工作台使用“翻译已编译提示词（英文）”，Agent/MCP 使用 `production_translate_compiled_prompts`；新制作台已自动翻译，不再重复调用。翻译读取当前有效正式编译产物；只要目标映射与编译基线有效即可覆盖 H3 中先前的手动 Prompt，若翻译期间目标正文又发生变化则整批拒绝写回。翻译失败或编译未就绪时保留原提示词并停止该批生成。Backend 按每条源提示词 SHA-256 跨 UI 与 MCP 缓存成功译文，相同内容不重复请求；写回译文不回写导演源稿或伪造新的编译产物。
 
 Subject 图片与关键帧引用固定到 Backend 核验过的成功归档结果。`latest_success` 按持久任务顺序与批内输出顺序解析；历史浏览不能改变选择，恢复旧生成设置是独立的显式动作。编译和同步不授权图片、视频生成或发布。当前写入只接受 Director 源稿 v2；旧版源稿需要按当前合同重新整理并重新提交，不迁移改写旧源稿。
+
+### Infinite Canvas 集成：新制作台的编辑与直写提示词（默认路径）
+
+新制作台（`/drama-studio`）**不再编译**：正式链路是「结构化编辑（`patch_director_source`）→ Backend 校验并投影画布段 → 提示词由人工/Agent 直接写入 `segment.prompt` → 单独授权生成」。源稿仍只有 Backend `draft.director.source` 一份；写入走 `production_edit` 的结构化 `ops`，不用整稿 `set_director_production` 覆盖后续编辑。
+
+- 改镜头/台词一律用 `patch_director_source`；改完只影响源稿与画布结构，**不会自动改写提示词**。需要新片时按新镜头重写对应段的提示词，写回 `update_h3_segment` 的 `patch.prompt`（或制作台的段提示词编辑）。
+- `request_director_shot_refresh` / `request_director_clip_refresh` 已下线：调用会得到 `LEGACY_COMPILE_RETIRED`，整笔编辑被拒。不要再发 `production_compile`、不要 `production_apply_compilation`、不要在本地跑 `compile_h3.py`；这些工具只在 `full` 工具集里保留供历史排查。
+- 改完镜头后，段状态会显示「提示词已过期、需重新撰写」（画布段 `promptSourceHash` 与当前 `director.sourceHash` 不一致时）。这是真值提示，不是错误：重写该段提示词即恢复正常。
+- 生成前只读核对参考素材与时长；旁白/台词必须写成 `<d>[Chinese] 台词</d>` 并落在对应镜头的时间窗内，镜头时长按念白长度反推（约 4.2 字/秒）。
 
 ### Infinite Canvas 集成：生成前编译门禁（只读、幂等）
 
@@ -57,11 +66,11 @@ Subject 图片与关键帧引用固定到 Backend 核验过的成功归档结果
 
 ```text
 目标：SEG-EP3-030
-原因码：artifact_stale
-下一步：production_compile({ kind: "episode", id: "<episodeId>", operationId: "<new>", scope: { targetIds: ["SEG-EP3-030"] } })
+原因码：提示词已过期（promptSourceHash 与当前 director.sourceHash 不一致）
+下一步：production_edit({ kind: "episode", id: "<episodeId>", operationId: "<new>", expectedRevision: <当前revision>, ops: [ { type: "patch_director_source", entity: "segment", id: "SEG-EP3-030", patch: { prompt: "<按当前镜头重写的 H3 提示词>" } } ] })
 ```
 
-禁止以下绕过：用快照、历史或聊天中的旧正文直接生成；跳过 `production_compile` 直接翻译或手改 Clip 后生成；把 `production_diagnose_clips` 的「不同」或 `inputOutdated` 当作放行依据；编译失败后用重复重试代替修改源稿。
+禁止以下绕过：用快照、历史或聊天中的旧正文直接生成；镜头已改却沿用旧提示词出片；调用已下线的 `request_director_shot_refresh` / `request_director_clip_refresh`、`production_compile`、`production_apply_compilation`；把 `production_diagnose_clips` 的「不同」或 `inputOutdated` 当作放行依据；生成失败后用重复重试代替修改源稿或提示词。
 
 门禁只读且幂等：同一状态重复检查不写库、不重复编译、不追加确认。草稿保存、人工改正文、与目标无关的 Segment 编辑，以及没有 `productionClipProjection` 的旧 Clip 都不被拦截；诊断中的「不同」保持信息级。发布稿只与自身发布产物比较，不因草稿产物过期而阻塞。修复后从原入口重新提交，保留已有输入。
 
@@ -253,7 +262,7 @@ Ref2VA 是有真实参考图、角色、场景或动作资产时的首选模式�
 | `/scene-design` 场景美术专业支路 | [105 场景设计适配](references/105-scene-design-adapter-v4.md)、[117 场景丰富度五层法](references/117-scene-density-five-layer-v4.md)、[61 依赖](references/61-asset-dependency-production.md)、[62 风格锚定](references/62-style-anchor.md) | scene_art_direction 合同、场景图提示词、参考上传映射、多视图连续性与 QA；场景正文按五层环境密度标准写并接受密度验收；不直接写 production |
 
 | H3 编译前镜头复核 | [120 镜头画面与连续性事实复核](references/120-precompile-shot-visibility-audit.md) | 表演/动作与 Continuity 定稿后、H3 Prompt Assembly 前；逐 Shot 核对景别容量、画内主体/裁切/动作证据及可见事实勾选 |
-| `/h3-compile` | 已安装 `h3-prompt-writing`、[70 H3](references/70-minimax-h3-compiler.md)、[32 灵动表演](references/32-liveliness-performance-framework.md)、[120 编译前镜头复核](references/120-precompile-shot-visibility-audit.md)、[111 最终格式门](references/111-h3-final-format-pass-v4.md) | 先完成 120 复核，再按契约 B 编译基础三字段／Ref2VA 六字段，不能混装；将因果表演链和选定术语编译进本段正文，执行最终格式门；Infinite Canvas 编译应用后还必须完成英文 LLM 翻译；生成前先按“生成前编译门禁”核对就绪，未就绪不得提交生成 |
+| `/h3-compile` | 已安装 `h3-prompt-writing`、[70 H3](references/70-minimax-h3-compiler.md)、[32 灵动表演](references/32-liveliness-performance-framework.md)、[120 编译前镜头复核](references/120-precompile-shot-visibility-audit.md)、[111 最终格式门](references/111-h3-final-format-pass-v4.md) | 先完成 120 复核，再按契约 B 编译基础三字段／Ref2VA 六字段，不能混装；将因果表演链和选定术语编译进本段正文，执行最终格式门；Infinite Canvas 新制作台的编译与英文翻译由 Backend 承接，Agent 不重复手工编译或翻译；生成前先按“生成前编译门禁”核对就绪，未就绪不得提交生成 |
 
 | `/animation-terms` | [113 动画与原画术语库](references/113-animation-art-terminology-library-v4.3.md)、`scripts/animation_term_catalog.py` | 选择 3–12 个相关术语，检查互斥项，并将术语展开为可见事实、镜头路径、时间窗、声音与 QA 证据；不写生产字段 |
 
@@ -320,6 +329,8 @@ Ref2VA 是有真实参考图、角色、场景或动作资产时的首选模式�
 - 运行前确认目标脚本和输入文件存在；相对路径只在技能根目录下使用。
 - 路径无效时，分别核对工作区根目录、技能根目录和文件名。可用 `rg --files <技能根目录>/scripts` 查实际脚本名；文件名逐字采用文档或目录清单中的名称，不缩写、不猜别名。例如质量审计脚本是 `audit_storyboard_quality.py`，不是 `audit.py`。不要只换目录后重试同一条无效路径。
 - `rg` 已传入明确文件路径时无需再加 `-g`；确需 glob 时写 `-g '*.py'`，不要把星号写成 `\*.py`。
+
+以下脚本是**离线独立提示词交付与模板验收工具**，不是新制作台的编译路径。制作台上的正式制作不要把 `production.json` 交给 `compile_h3.py` 再手工 apply：结构化编辑由 `production_edit` 登记刷新，Backend 在当前激活运行包内完成编译、应用与翻译。只有明确要求离线导出 `.image.txt`／`.h3.txt`、复查样例包或维护模板时才运行这些命令。
 
 在技能根目录运行（Python 3.10+；JSON 无额外依赖；YAML 输入需 PyYAML）：
 

@@ -2,7 +2,7 @@
 
 ## 时机与范围
 
-本复核在本次范围的 `shots.visual/camera`、表演／动作设计和 Continuity Ledger 都已保存后执行，必须先于 H3 Prompt Assembly、`production_compile`、翻译和媒体生成。已有内容确认且本次没有改动时复用已完成的复核证据；只对新增或受影响 Shot 重查，不重做整部作品。
+本复核在本次范围的 `shots.visual/camera`、表演／动作设计和 Continuity Ledger 定稿后、源字段保存与刷新登记之前执行；新制作台随后由 Backend 自动编译、应用与翻译，Agent 不重复调用，只有独立编译／回执恢复路径才手工调用 `production_compile` 与翻译工具。媒体生成始终在就绪门禁之后。已有内容确认且本次没有改动时复用已完成的复核证据；只对新增或受影响 Shot 重查，不重做整部作品。
 
 复核只读取正式 Shot、Subject 使用、镜头内动作/声音以及 ledger 的事实定义、初态、事件和要求。结论和证据写入本次工作回执，不创建第二份 Shot 稿、Continuity 真值或 source 字段。
 

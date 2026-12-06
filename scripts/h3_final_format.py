@@ -362,7 +362,7 @@ def file_contract(production, segment, references):
     speakers = speech_map(production, segment)
     shots = {shot["id"]: shot for shot in production["shots"]}
     policy = detail_policy(production, segment)
-    speech = [[speakers[line.get("character_id", line["speaker_name"])], line["language"], line["text"]]
+    speech = [[speakers[line.get("character_id") or line.get("speaker_name", "")], line["language"], line["text"]]
               for sid in segment["shot_ids"] for line in shots[sid]["dialogues"]]
     result = {"mode": segment["mode"], "duration_seconds": float(segment["generation_clip_duration"]),
             "shot_count": len(segment["shot_ids"]), "references": references,
