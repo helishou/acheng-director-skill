@@ -288,17 +288,17 @@ Ref2VA 是有真实参考图、角色、场景或动作资产时的首选模式�
 
 
 
-## Agent 写入镜头的结构契约（MCP 强制）
+## Agent 写入镜头的结构契约（写作约定，非编辑门禁）
 
-人工在制作台只用一张简表；结构约束落在 agent 侧。通过 MCP `production_edit` 写镜头时：
+人工在制作台只用一张简表；结构约定落在 agent 侧。新建或整镜重写（`upsert_shot`/`edit_director_shot` 全量 shot）时：
 
-- **文戏**：必须写齐五轨 `performance.tracks`，每轨要有 `cue`
+- **文戏**：应写齐五轨 `performance.tracks`，每轨要有 `cue`
   `gaze` / `breath` / `shoulder` / `body_hands` / `dialogue`
-- **武戏**（`features.combat = true` 或本次带 `combat`）：必须写齐七层 `combat`
+- **武戏**（`features.combat = true` 或本次带 `combat`）：应写齐七层 `combat`
   `force_source` / `trajectory` / `contact` / `resistance` / `impact_hold` / `transfer` / `recoil`
 - 同一镜不能同时按五轨与七层写入
 
-缺项直接拒写，返回 `SHOT_STRUCTURE_CONTRACT <shotId>: SHOT_COMBAT_STRUCTURE|SHOT_PERFORMANCE_STRUCTURE …` 并列出缺的字段。
+`patch_director_source` 的 shot 白名单不含 `performance`/`combat`，局部返修不要求补结构，存量镜也不因缺结构被拦。结构齐备度可用 `shot-agent-structure.ts` 的纯函数（`shotStructureIssues`）按需评估。
 
 **这两套结构只做数据契约，不参与正文渲染**：编译仍只用 `shot.visual` 正文，摄影写 `camera`，声音写 `audio`。
 
