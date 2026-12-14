@@ -21,7 +21,20 @@
 
 每事件有唯一 ID、发生 frame、source_shot、kind、target、before、after、reason。弹药 `after = before + delta`，不允许负数；增弹需要 reload/resupply 理由及相应资源来源，不能凭“下一镜”增弹。道具转移 before.owner 必须为当前持有者，after.owner 只能是已登记角色或场所；落地也要位置。伤势、破坏或所有权的镜头结果必须通过 `outcome_events` 连接到事件。
 
+事件发生在 Shot 的第 0 帧时，`before` 仍用于账本重放核验，但编译后的可见开场状态直接采用 `after`；不能把变化前状态写成该镜头的开场状态。
+
 机器审查从 initial 逐事件重放，核对 before、frame 所属镜头及最终 snapshot；每个镜头的 `state_in/state_out` 必须与重放结果对应，跨 Segment 同样检查。任一“上镜掉枪、下镜又持枪”要么补真实拾取事件，要么修镜头。
+
+## 写回账本后的镜头投影（必须）
+
+`coverage` 里 `evidence_kind` 为 `explicit_hold`／`explicit_change` 的每行都是「该事实在本镜生效」的声明。写回账本后必须逐行投影到镜头，否则账本检查仍可能通过，但编译器不会把状态带进 H3 提示词：
+
+- 该事实对象对应本镜已有的 Subject：把 `fact_id` 加入该镜 `subject_usages[].continuityFactIds`；
+- 本镜没有该 Subject 的 usage：把 `fact_id` 加入该镜 `continuity_facts`，不要凭空新增主体图片引用；
+- 该事实在本镜已有 `hold`／`change` requirement 时，编译器也会投影，但勾选仍是显式交付物，不能只靠 requirement 兜底；
+- `not_applicable_with_rule` 行不投影。
+
+批量补完后用 `production_check_continuity` 复核：账本登记但未勾选的事实会报 `CONTINUITY_FACT_NOT_SELECTED` 并阻断该 Segment 编译；同一事实若被声明为参与对象状态，还要补齐对应 `requirements` 的 hold/change，否则报 `CONTINUITY_REQUIREMENT_MISSING`。账本、勾选、要求三者属于同一次交付，不能只交账本。
 
 ## 冷热数据分工
 
